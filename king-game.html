@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KING GAME - TAHER</title>
+<style>
+body{background:#0f0f1e;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
+h1{font-size:26px;margin:5px}
+.top{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.box{background:#222244;padding:10px 15px;border-radius:15px;font-weight:bold}
+#game{width:100%;max-width:420px;height:480px;background:linear-gradient(#1a1a3a,#0f0f1e);border:3px solid gold;border-radius:20px;position:relative;overflow:hidden;margin:10px auto;touch-action:none}
+#player{position:absolute;font-size:42px;left:180px;top:400px}
+.item{position:absolute;font-size:30px}
+button{background:linear-gradient(90deg,#ff9a00,#ff2d55);color:white;border:none;padding:14px 25px;border-radius:20px;font-size:18px;font-weight:bold;margin:5px}
+</style>
+</head>
+<body>
+<h1>👑 KING GAME 👑</h1>
+<p>TAHER MD. ABU - KING TO EMPEROR</p>
+<div class="top">
+<div class="box">⭐ Score: <span id="score">0</span></div>
+<div class="box">💎 Diamond: <span id="dia">0</span></div>
+<div class="box">❤️ Life: <span id="life">3</span></div>
+<div class="box">🏆 Level: <span id="lvl">KING</span></div>
+</div>
+<div id="game"><div id="player">👑</div></div>
+<button onclick="startGame()">▶️ GAME START</button>
+<button onclick="location.reload()">🔄 AGAIN</button>
+<p id="msg" style="font-size:18px;color:gold"></p>
+<p>👈 👉 আঙুল দিয়া সরাও - তারা আর ডায়মন্ড ধরো, 👹 থেকে বাঁচো!</p>
+<script>
+let score=0,dia=0,life=3,playing=false,px=180;
+let game=document.getElementById('game');
+let player=document.getElementById('player');
+function startGame(){
+if(playing) return; playing=true;
+document.getElementById('msg').innerText="খেলো ভাই! তুমি KING!";
+setInterval(spawn,900);
+setInterval(moveDown,50);
+}
+function spawn(){
+if(!playing) return;
+let items=['⭐','⭐','💎','👹','⭐'];
+let it=document.createElement('div');
+it.className='item'; it.innerText=items[Math.floor(Math.random()*items.length)];
+it.style.left=Math.random()*360+'px'; it.style.top='0px';
+game.appendChild(it);
+}
+function moveDown(){
+if(!playing) return;
+document.querySelectorAll('.item').forEach(el=>{
+let t=parseInt(el.style.top)+5; el.style.top=t+'px';
+let ex=parseInt(el.style.left), ey=t;
+if(Math.abs(ex-px)<35 && Math.abs(ey-400)<35){
+if(el.innerText=='⭐'){score+=10;}
+if(el.innerText=='💎'){dia+=1; score+=50;}
+if(el.innerText=='👹'){life-=1; document.getElementById('life').innerText=life; if(life<=0){playing=false; document.getElementById('msg').innerText='💔 GAME OVER! আবার চেষ্টা করো ভাই!';}}
+document.getElementById('score').innerText=score;
+document.getElementById('dia').innerText=dia;
+if(score>=100 && score<300) document.getElementById('lvl').innerText='PRINCE 👑';
+if(score>=300 && score<600) document.getElementById('lvl').innerText='KING 👑👑';
+if(score>=600) document.getElementById('lvl').innerText='EMPEROR 👑🔥🔥';
+el.remove();
+}
+if(t>470) el.remove();
+});
+}
+game.addEventListener('touchmove',e=>{px=e.touches[0].clientX - game.getBoundingClientRect().left - 20; player.style.left=px+'px';});
+game.addEventListener('mousemove',e=>{px=e.clientX - game.getBoundingClientRect().left - 20; player.style.left=px+'px';});
+</script>
+</body>
+</html>
