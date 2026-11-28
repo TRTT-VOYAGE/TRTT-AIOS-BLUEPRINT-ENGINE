@@ -26,48 +26,74 @@ button{background:linear-gradient(90deg,#ff9a00,#ff2d55);color:white;border:none
 </div>
 <div id="game"><div id="player">👑</div></div>
 <button onclick="startGame()">▶️ GAME START</button>
-<button onclick="location.reload()">🔄 AGAIN</button>
+<button onclick="resetGame()">🔄 AGAIN</button>
 <p id="msg" style="font-size:18px;color:gold"></p>
 <p>👈 👉 আঙুল দিয়া সরাও - তারা আর ডায়মন্ড ধরো, 👹 থেকে বাঁচো!</p>
 <script>
 let score=0,dia=0,life=3,playing=false,px=180;
+let spawnTimer=null,moveTimer=null;
 let game=document.getElementById('game');
 let player=document.getElementById('player');
+function stopGame(message){
+  playing=false;
+  if(spawnTimer!==null){clearInterval(spawnTimer);spawnTimer=null;}
+  if(moveTimer!==null){clearInterval(moveTimer);moveTimer=null;}
+  if(message) document.getElementById('msg').innerText=message;
+}
 function startGame(){
-if(playing) return; playing=true;
-document.getElementById('msg').innerText="খেলো তাইফা💛তাশরিফ! তুমরা KING এর সন্তান💛!";
-setInterval(spawn,900);
-setInterval(moveDown,50);
+  if(playing) return;
+  if(spawnTimer!==null||moveTimer!==null) stopGame();
+  playing=true;
+  document.getElementById('msg').innerText="খেলো তাইফা💛তাশরিফ! তুমরা KING এর সন্তান💛!";
+  spawnTimer=setInterval(spawn,900);
+  moveTimer=setInterval(moveDown,50);
+}
+function resetGame(){
+  stopGame();
+  score=0;dia=0;life=3;px=180;
+  document.getElementById('score').innerText=score;
+  document.getElementById('dia').innerText=dia;
+  document.getElementById('life').innerText=life;
+  document.getElementById('lvl').innerText='KING';
+  document.getElementById('msg').innerText='';
+  player.style.left=px+'px';
+  game.querySelectorAll('.item').forEach(el=>el.remove());
+  startGame();
 }
 function spawn(){
-if(!playing) return;
-let items=['⭐','⭐','💎','👹','⭐'];
-let it=document.createElement('div');
-it.className='item'; it.innerText=items[Math.floor(Math.random()*items.length)];
-it.style.left=Math.random()*360+'px'; it.style.top='0px';
-game.appendChild(it);
+  if(!playing) return;
+  let items=['⭐','⭐','💎','👹','⭐'];
+  let it=document.createElement('div');
+  it.className='item'; it.innerText=items[Math.floor(Math.random()*items.length)];
+  it.style.left=Math.random()*360+'px'; it.style.top='0px';
+  game.appendChild(it);
 }
 function moveDown(){
-if(!playing) return;
-document.querySelectorAll('.item').forEach(el=>{
-let t=parseInt(el.style.top)+5; el.style.top=t+'px';
-let ex=parseInt(el.style.left), ey=t;
-if(Math.abs(ex-px)<35 && Math.abs(ey-400)<35){
-if(el.innerText=='⭐'){score+=10;}
-if(el.innerText=='💎'){dia+=1; score+=50;}
-if(el.innerText=='👹'){life-=1; document.getElementById('life').innerText=life; if(life<=0){playing=false; document.getElementById('msg').innerText='💔 GAME OVER! আবার চেষ্টা করো ভাই!';}}
-document.getElementById('score').innerText=score;
-document.getElementById('dia').innerText=dia;
-if(score>=100 && score<300) document.getElementById('lvl').innerText='PRINCE 👑';
-if(score>=300 && score<600) document.getElementById('lvl').innerText='KING 👑👑';
-if(score>=600) document.getElementById('lvl').innerText='EMPEROR 👑🔥🔥';
-el.remove();
+  if(!playing) return;
+  document.querySelectorAll('.item').forEach(el=>{
+    if(!playing) return;
+    let t=(parseInt(el.style.top,10)||0)+5; el.style.top=t+'px';
+    let ex=parseInt(el.style.left,10)||0, ey=t;
+    if(Math.abs(ex-px)<35 && Math.abs(ey-400)<35){
+      if(el.innerText==='⭐') score+=10;
+      if(el.innerText==='💎'){dia+=1;score+=50;}
+      if(el.innerText==='👹'){
+        life-=1;
+        document.getElementById('life').innerText=life;
+        if(life<=0) stopGame('💔 GAME OVER! আবার চেষ্টা করো ভাই!');
+      }
+      document.getElementById('score').innerText=score;
+      document.getElementById('dia').innerText=dia;
+      if(score>=100 && score<300) document.getElementById('lvl').innerText='PRINCE 👑';
+      if(score>=300 && score<600) document.getElementById('lvl').innerText='KING 👑👑';
+      if(score>=600) document.getElementById('lvl').innerText='EMPEROR 👑🔥🔥';
+      el.remove();
+    }
+    if(t>470) el.remove();
+  });
 }
-if(t>470) el.remove();
-});
-}
-game.addEventListener('touchmove',e=>{px=e.touches[0].clientX - game.getBoundingClientRect().left - 20; player.style.left=px+'px';});
-game.addEventListener('mousemove',e=>{px=e.clientX - game.getBoundingClientRect().left - 20; player.style.left=px+'px';});
+game.addEventListener('touchmove',e=>{px=e.touches[0].clientX-game.getBoundingClientRect().left-20;player.style.left=px+'px';});
+game.addEventListener('mousemove',e=>{px=e.clientX-game.getBoundingClientRect().left-20;player.style.left=px+'px';});
 </script>
 </body>
 </html>
