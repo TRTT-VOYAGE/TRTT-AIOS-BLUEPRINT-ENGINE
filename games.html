@@ -32,8 +32,33 @@ h1{font-size:32px;color:#ffcc00;margin:15px}
 
 <script>
 function startGame(boxId,scoreId,emoji){
-let box=document.getElementById(boxId);let scoreEl=document.getElementById(scoreId);let score=0;scoreEl.innerText=score;box.innerHTML='';
-for(let i=0;i<6;i++){let e=document.createElement('div');e.className='emoji';e.innerText=emoji;e.style.left=Math.random()*80+'%';e.style.top=Math.random()*70+'%';e.onclick=function(){score+=10;scoreEl.innerText=score;e.style.left=Math.random()*80+'%';e.style.top=Math.random()*70+'%';if(score>=100){alert('অভিনন্দন! তুমি জিতছো! 🏆 100 পয়েন্ট!');}};box.appendChild(e);}
+let box=document.getElementById(boxId);
+let scoreEl=document.getElementById(scoreId);
+let score=0;
+let won=false;
+scoreEl.innerText=score;
+box.innerHTML='';
+for(let i=0;i<6;i++){
+let e=document.createElement('div');
+e.className='emoji';
+e.innerText=emoji;
+e.style.left=Math.random()*80+'%';
+e.style.top=Math.random()*70+'%';
+e.onclick=function(){
+if(won)return;
+score+=10;
+scoreEl.innerText=score;
+if(score>=100){
+won=true;
+box.querySelectorAll('.emoji').forEach(item=>{item.style.pointerEvents='none';});
+alert('অভিনন্দন! তুমি জিতছো! 🏆 100 পয়েন্ট!');
+return;
+}
+e.style.left=Math.random()*80+'%';
+e.style.top=Math.random()*70+'%';
+};
+box.appendChild(e);
+}
 }
 </script>
 </body>
