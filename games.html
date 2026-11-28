@@ -13,7 +13,7 @@ h1{font-size:32px;color:#ffcc00;margin:15px}
 .btn{display:block;background:linear-gradient(90deg,#ffcc00,#ff0066);color:white;text-decoration:none;padding:15px;border-radius:50px;font-weight:bold;font-size:19px;margin-top:12px}
 .btn2{background:linear-gradient(90deg,#00ccff,#6600ff)} .btn3{background:linear-gradient(90deg,#00ff88,#ff0066)}
 .gamebox{background:#000;border-radius:15px;height:220px;position:relative;overflow:hidden;margin-top:12px;border:2px solid #333}
-.emoji{position:absolute;font-size:40px;cursor:pointer}
+.emoji{position:absolute;font-size:40px;cursor:pointer;border:0;background:transparent;color:inherit;padding:0;line-height:1}.emoji:focus-visible{outline:3px solid #00ccff;outline-offset:3px;border-radius:8px}
 .score{font-size:20px;font-weight:bold;color:#ffcc00;margin:8px}
 </style>
 </head>
@@ -39,9 +39,11 @@ let won=false;
 scoreEl.innerText=score;
 box.innerHTML='';
 for(let i=0;i<6;i++){
-let e=document.createElement('div');
+let e=document.createElement('button');
+e.type='button';
 e.className='emoji';
 e.innerText=emoji;
+e.setAttribute('aria-label',emoji==='⭐'?'তারা ধরো':'হীরা ধরো');
 e.style.left=Math.random()*80+'%';
 e.style.top=Math.random()*70+'%';
 e.onclick=function(){
