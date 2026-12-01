@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11152d">
+<title>Taifa & Tasrif — Cosmic Treasure Quest</title>
+<style>
+:root{color-scheme:dark;--pink:#e98baf;--rose:#b77991;--gold:#d6a542;--midnight:#11152d;--white:#fff;--cyan:#67e8f9;--yellow:#ffd700}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#343050 0%,var(--midnight) 58%);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:16px 14px 28px}
+main{width:min(760px,100%);margin:auto}.hero{text-align:center;padding:12px 8px 16px}.crest{font-size:clamp(2rem,7vw,3.5rem);filter:drop-shadow(0 0 15px #d6a54266)}h1{font-size:clamp(1.5rem,5vw,2.4rem);margin:5px 0;color:var(--yellow)}.sub{color:#e7ddeb;margin:0 auto;max-width:560px;line-height:1.5}
+.panel{background:#171c3beF;border:1px solid #d6a54277;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 12px 32px #0005}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.stat{background:#0d1229;border:1px solid #ffffff20;border-radius:12px;padding:8px 12px;min-width:90px;text-align:center}.stat small{display:block;color:#c9c7d7;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}.stat strong{font-size:1.2rem;color:var(--yellow);font-variant-numeric:tabular-nums}
+.chooser{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}.choice{border:1px solid #ffffff40;background:#22294a;color:white;border-radius:14px;padding:10px 16px;font-weight:700;font-size:1rem}.choice[aria-pressed=true]{border:2px solid var(--yellow);background:#493b55;box-shadow:0 0 0 2px #d6a54222}.choice:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+#stage{display:block;width:100%;height:auto;aspect-ratio:16/10;background:radial-gradient(ellipse at 50% 40%,#252d59,#090d21 75%);border:2px solid var(--gold);border-radius:16px;touch-action:none}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px 0}.btn{border:0;border-radius:999px;padding:12px 20px;font-size:1rem;font-weight:800;background:linear-gradient(120deg,var(--gold),var(--pink));color:#17152a}.btn.secondary{background:#303958;color:white;border:1px solid #ffffff30}.btn:disabled{opacity:.5}
+#message{min-height:1.6em;text-align:center;color:#ffe6a3;font-weight:700;margin:8px 0}.controls{display:flex;gap:18px;justify-content:center}.control{width:88px;height:58px;font-size:1.5rem;border-radius:16px;border:1px solid #ffffff55;background:#252d50;color:white;touch-action: manipulation}.help{text-align:center;color:#d4d3e2;font-size:.88rem;line-height:1.6}.family{text-align:center;color:#f4cfe0;font-size:.9rem;margin:16px 0 4px}.back{display:block;text-align:center;color:var(--cyan);margin-top:12px}
+@media(min-width:650px){body{padding-top:24px}.panel{padding:18px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="crest" aria-hidden="true">🌌 👑 💎</div><h1>COSMIC TREASURE QUEST</h1><p class="sub">A special space adventure for Taifa & Tasrif. Choose your explorer, collect stars and diamonds, and dodge the falling meteors!</p></header>
+<section class="panel" aria-label="Game status">
+<div class="row"><div class="stat"><small>Score</small><strong id="score">0</strong></div><div class="stat"><small>Lives</small><strong id="lives">❤️❤️❤️</strong></div><div class="stat"><small>Time</small><strong id="time">60</strong></div><div class="stat"><small>Best</small><strong id="best">0</strong></div></div>
+<div class="chooser" aria-label="Choose explorer"><button class="choice" id="taifa" aria-pressed="true" type="button">⭐ Taifa Explorer</button><button class="choice" id="tasrif" aria-pressed="false" type="button">💎 Tasrif Explorer</button></div>
+<canvas id="stage" width="720" height="450" aria-label="Cosmic game field. Move your explorer to collect stars and diamonds and avoid meteors."></canvas>
+<div class="actions"><button class="btn" id="start" type="button">▶ Start Quest</button><button class="btn secondary" id="pause" type="button" disabled>Ⅱ Pause</button><button class="btn secondary" id="reset" type="button">↻ New Quest</button></div>
+<div id="message" role="status" aria-live="polite">Ready, space explorers? Press Start Quest!</div>
+<div class="controls" aria-label="Touch movement controls"><button class="control" id="left" type="button" aria-label="Move left">⬅</button><button class="control" id="right" type="button" aria-label="Move right">➡</button></div>
+<p class="help">⭐ Star = 10 points · 💎 Diamond = 50 points · ☄️ Meteor = lose one life<br>Use the arrow keys, A/D, touch the game field, or hold the arrow buttons. Reach 300 points to become COSMIC CHAMPIONS!</p>
+</section>
+<p class="family">Made with love by Dad, for Taifa & Tasrif. ❤️<br>TRTT Voyage — One Team. One Vision. One Journey.</p>
+<a class="back" href="games.html">← Back to the Family Game Hall</a>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('stage'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const scoreEl=$('score'),livesEl=$('lives'),timeEl=$('time'),bestEl=$('best'),message=$('message');
+const BEST_KEY='trtt-family-cosmic-quest-best-v1';
+let best=0;try{best=Math.max(0,Number(localStorage.getItem(BEST_KEY))||0)}catch(_){}
+bestEl.textContent=best;
+let explorer='taifa',score=0,lives=3,time=60,playing=false,paused=false,ended=false,last=0,spawnClock=0,objects=[],keys={};
+const player={x:360,y:390,w:46,speed:390};
+let raf=0;
+function choose(name){if(playing)return;explorer=name;$('taifa').setAttribute('aria-pressed',String(name==='taifa'));$('tasrif').setAttribute('aria-pressed',String(name==='tasrif'));draw()}
+$('taifa').addEventListener('click',()=>choose('taifa'));$('tasrif').addEventListener('click',()=>choose('tasrif'));
+function say(text){message.textContent=text}
+function reset(){cancelAnimationFrame(raf);playing=false;paused=false;ended=false;score=0;lives=3;time=60;spawnClock=0;objects=[];player.x=360;last=0;updateHud();$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Ⅱ Pause';say('Ready, space explorers? Press Start Quest!');draw()}
+function updateHud(){scoreEl.textContent=score;livesEl.textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);timeEl.textContent=Math.ceil(time)}
+function start(){if(playing||ended)return;playing=true;paused=false;$('start').disabled=true;$('pause').disabled=false;say('Quest started! Collect treasures and watch out for meteors!');last=performance.now();raf=requestAnimationFrame(loop)}
+function finish(win){playing=false;ended=true;cancelAnimationFrame(raf);$('start').disabled=true;$('pause').disabled=true;if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem(BEST_KEY,String(best))}catch(_){}}say(win?'🏆 COSMIC CHAMPIONS! You saved the star kingdom together!':'Quest complete! Great effort, explorers. Tap New Quest to try again.');draw()}
+function togglePause(){if(!playing)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';if(paused){cancelAnimationFrame(raf);say('Quest paused. Take a little space break!')}else{last=performance.now();say('Back to the quest!');raf=requestAnimationFrame(loop)}}
+function spawn(){const roll=Math.random();objects.push({x:28+Math.random()*664,y:-30,size:roll<.12?27:23,type:roll<.12?'gem':roll<.43?'meteor':'star',speed:125+Math.random()*95})}
+function hit(a,b){return Math.abs(a.x-b.x)<(a.size+player.w)/2-5&&Math.abs(a.y-player.y)<(a.size+player.w)/2-5}
+function update(dt){time=Math.max(0,time-dt);if(keys.ArrowLeft||keys.a)player.x-=player.speed*dt;if(keys.ArrowRight||keys.d)player.x+=player.speed*dt;player.x=Math.max(28,Math.min(692,player.x));spawnClock+=dt;if(spawnClock>.62){spawnClock=0;spawn()}for(let i=objects.length-1;i>=0;i--){const o=objects[i];o.y+=o.speed*dt;if(hit(o,player)){if(o.type==='meteor'){lives--;say('Meteor alert! Keep going, brave explorer!')}else{score+=o.type==='gem'?50:10}objects.splice(i,1);if(lives<=0){updateHud();finish(false);return}}else if(o.y>480)objects.splice(i,1)}updateHud();if(time<=0||score>=300)finish(score>=300)}
+function draw(){ctx.clearRect(0,0,720,450);ctx.fillStyle='#ffffff';for(let i=0;i<65;i++){const x=(i*127+31)%720,y=(i*73+19)%450;ctx.globalAlpha=.25+(i%5)*.12;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+ctx.strokeStyle='#d6a54255';ctx.lineWidth=2;for(let r=65;r<310;r+=80){ctx.beginPath();ctx.ellipse(360,205,r,r*.48,-.2,0,Math.PI*2);ctx.stroke()}
+ctx.font='34px system-ui';ctx.textAlign='center';ctx.fillText('🌍',360,220);
+for(const o of objects){ctx.font=(o.size+8)+'px system-ui';ctx.fillText(o.type==='gem'?'💎':o.type==='meteor'?'☄️':'⭐',o.x,o.y)}
+ctx.font='42px system-ui';ctx.fillText(explorer==='taifa'?'🧑‍🚀':'👩‍🚀',player.x,player.y+13);
+ctx.font='16px system-ui';ctx.fillStyle='#ffe6a3';ctx.fillText(explorer==='taifa'?'TAIFA':'TASRIF',player.x,player.y+37);
+if(!playing){ctx.fillStyle='#090d21aa';ctx.fillRect(0,0,720,450);ctx.font='bold 30px system-ui';ctx.fillStyle='#ffd700';ctx.fillText(ended?'QUEST COMPLETE':'READY FOR ADVENTURE?',360,220);ctx.font='18px system-ui';ctx.fillStyle='#ffffff';ctx.fillText(ended?'Tap NEW QUEST to play again':'Press START QUEST',360,255)}}
+function loop(now){if(!playing||paused)return;const dt=Math.min(.04,(now-last)/1000);last=now;update(dt);draw();if(playing)raf=requestAnimationFrame(loop)}
+function pointerMove(e){if(!playing||paused)return;const rect=canvas.getBoundingClientRect();player.x=Math.max(28,Math.min(692,(e.clientX-rect.left)*720/rect.width));}
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture?.(e.pointerId);pointerMove(e)});canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')pointerMove(e)});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '&&!playing&&!ended)start()});
+window.addEventListener('keyup',e=>{keys[e.key]=false});
+function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture?.(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
+hold('left','ArrowLeft');hold('right','ArrowRight');
+$('start').addEventListener('click',start);$('pause').addEventListener('click',togglePause);$('reset').addEventListener('click',reset);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)togglePause()});
+reset();
+})();
+</script>
+</body>
+</html>
