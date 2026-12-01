@@ -12,7 +12,7 @@
 
 ### 👉 **[🎮 TAIFA - TASRIF KING GAME খেলো](https://trtt-voyage.github.io/trtt-ai/)**
 
-### 👉 **[👑 সরাসরি KING GAME খেলো](https://trtt-voyage.github.io/trtt-ai/king-game.html)**
+### 👉 **[👑 সরাসরি KING GAME খেলো](https://trtt-voyage.github.io/trtt-ai/king-game.html)**\n\n### 👉 **[🌌 TAIFA & TASRIF — COSMIC TREASURE QUEST](cosmic-treasure-quest.html)**\n\nA zero-dependency, mobile-friendly space adventure: choose an explorer, collect stars and diamonds, avoid meteors, and reach 300 points. Best score is stored locally in the current browser when storage is available. No account or network service is required.
 
 ---
 
