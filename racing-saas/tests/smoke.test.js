@@ -26,7 +26,7 @@ test("all statically referenced DOM IDs exist in the page", () => {
 test("navigation targets have matching view sections", () => {
   const targets = [...html.matchAll(/data-view=["']([^"']+)["']/g)].map(match => match[1]);
   for (const target of new Set(targets)) {
-    assert.match(html, new RegExp('id=["\\']view-' + target + '["\\']'));
+    assert.ok(html.includes('id="view-' + target + '"') || html.includes("id='view-" + target + "'"), "Missing view section: " + target);
   }
 });
 
