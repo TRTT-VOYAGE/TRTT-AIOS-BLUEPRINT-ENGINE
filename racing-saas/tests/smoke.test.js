@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { collisionResponse } = require("../physics.js");
 
 const here = dirname(fileURLToPath(import.meta.url));
 const appDir = resolve(here, "..");
@@ -14,7 +18,7 @@ const sw = readFileSync(resolve(appDir, "sw.js"), "utf8");
 const manifest = JSON.parse(readFileSync(resolve(appDir, "manifest.webmanifest"), "utf8"));
 
 test("HTML loads local app assets and declares an installable manifest", () => {
-  for (const token of ['href="styles.css"', 'src="app.js"', 'src="pwa.js"', 'rel="manifest"', 'id="installApp"', 'id="connectionStatus"']) {
+  for (const token of ['href="styles.css"', 'src="physics.js"', 'src="app.js"', 'src="pwa.js"', 'rel="manifest"', 'id="installApp"', 'id="connectionStatus"']) {
     assert.ok(html.includes(token), "Missing HTML integration: " + token);
   }
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/i);
@@ -54,6 +58,15 @@ test("service worker provides offline navigation fallback and versioned cache cl
   assert.match(sw, /offline\.html/);
   assert.match(sw, /request\.mode\s*===\s*["']navigate["']/);
   assert.match(sw, /request\.method\s*!==\s*["']GET["']/);
+});
+
+test("tyre grip upgrades reduce collision speed loss and lateral drift", () => {
+  const stock = collisionResponse(58);
+  const upgraded = collisionResponse(78);
+  assert.equal(stock.speedLoss, 35);
+  assert.equal(upgraded.speedLoss, 28);
+  assert.ok(upgraded.drift < stock.drift);
+  assert.ok(collisionResponse(100).speedLoss < upgraded.speedLoss);
 });
 
 test("install and connection controls are wired without assuming browser support", () => {
