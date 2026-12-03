@@ -5,6 +5,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
+  "./physics.js",
   "./app.js",
   "./pwa.js",
   "./manifest.webmanifest",

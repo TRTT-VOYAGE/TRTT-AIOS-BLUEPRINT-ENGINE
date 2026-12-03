@@ -37,6 +37,7 @@ This is an offline-capable browser MVP, not production multi-user SaaS. Cloud ac
 ## Quality checks
 
 ~~~sh
+node --check physics.js
 node --check app.js
 node --check pwa.js
 node --check sw.js
