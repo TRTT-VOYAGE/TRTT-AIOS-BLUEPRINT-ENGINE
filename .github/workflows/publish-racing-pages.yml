@@ -65,6 +65,7 @@ jobs:
 
       - name: Validate application JavaScript and smoke tests
         run: |
+          node --check racing-saas/physics.js
           node --check racing-saas/app.js
           node --check racing-saas/pwa.js
           node --check racing-saas/sw.js
