@@ -41,7 +41,9 @@ self.addEventListener("fetch", event => {
         .then(response => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => cache.put(request, copy))
+            );
           }
           return response;
         })
@@ -56,7 +58,9 @@ self.addEventListener("fetch", event => {
       return fetch(request).then(response => {
         if (response.ok && response.type === "basic") {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          event.waitUntil(
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy))
+          );
         }
         return response;
       });
