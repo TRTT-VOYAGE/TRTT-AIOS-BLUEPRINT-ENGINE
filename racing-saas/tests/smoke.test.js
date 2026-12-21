@@ -83,6 +83,6 @@ test("responsive and reduced-motion styles are present", () => {
 });
 
 test("service-worker cache writes extend the fetch event lifetime", () => {
-  const cacheWrites = [...sw.matchAll(/event\\.waitUntil\\(\\s*caches\\.open\\(CACHE_NAME\\)\\.then\\(cache => cache\\.put\\(request, copy\\)\\)\\s*\\)/g)];
+  const cacheWrites = [...sw.matchAll(/event\.waitUntil\(\s*caches\.open\(CACHE_NAME\)\.then\(cache => cache\.put\(request, copy\)\)\s*\)/g)];
   assert.equal(cacheWrites.length, 2, "Both navigation and static cache writes must be awaited by the service worker event");
 });
