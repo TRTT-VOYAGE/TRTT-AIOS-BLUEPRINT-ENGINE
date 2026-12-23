@@ -1,9 +1,9 @@
 # TRTT-BLUEPRINT-203-A1 — Requirement Record Schema
 
 - **Node ID:** TRTT-BLUEPRINT-203-A1
-- **Parent:** [TRTT-BLUEPRINT-203-A](../SIRI-203-CHILD-A.md)
+- **Parent:** [TRTT-BLUEPRINT-203-A](../../siri-jaal/SIRI-203.md)
 - **Series:** SIRI-203
-- **Status:** Proposed in stacked child PR; dependent on parent PR #16.
+- **Status:** Proposed in child PR; parent SIRI-203 record is present on main.
 - **Scope:** Documentation contract only.
 
 ## Required fields
@@ -34,4 +34,4 @@ Each requirement record should contain:
 
 A future validator may check required fields, unique IDs, allowed status values, and traceable source references. No validator or runtime enforcement is implemented by this record.
 
-**Grandchildren:** None created here. Next expansion remains PENDING.
+**Next-generation expansion:** Future descendants remain PENDING; none are created in this record.
