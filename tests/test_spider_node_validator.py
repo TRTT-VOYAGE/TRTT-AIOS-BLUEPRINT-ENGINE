@@ -72,5 +72,12 @@ Future descendants remain PENDING.
         self.assertEqual(errors, [])
 
 
+    def test_link_validator_ignores_external_markdown_url(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source = Path(temp_dir) / "parent.md"
+            errors = validate_link_targets(source, "[Guide](https://docs.example.org/guide.md)")
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()
