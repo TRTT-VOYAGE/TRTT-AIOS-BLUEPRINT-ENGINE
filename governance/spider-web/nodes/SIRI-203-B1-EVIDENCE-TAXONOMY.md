@@ -1,9 +1,9 @@
 # TRTT-BLUEPRINT-203-B1 — Acceptance Evidence Taxonomy
 
 - **Node ID:** TRTT-BLUEPRINT-203-B1
-- **Parent:** [TRTT-BLUEPRINT-203-B](../SIRI-203-CHILD-B.md)
+- **Parent:** [TRTT-BLUEPRINT-203-B](../../siri-jaal/SIRI-203.md)
 - **Series:** SIRI-203
-- **Status:** Proposed in stacked child PR; dependent on parent PR #16.
+- **Status:** Proposed in child PR; parent SIRI-203 record is present on main.
 - **Scope:** Evidence classification contract only.
 
 ## Evidence classes
@@ -27,4 +27,4 @@ Use PASS, FAIL, NOT TESTED, NOT VERIFIED, BLOCKED, or TODO precisely. Never upgr
 
 A future evidence validator may require provenance and class-specific fields. This document does not run tests or verify any system.
 
-**Grandchildren:** None created here. Next expansion remains PENDING.
+**Next-generation expansion:** Future descendants remain PENDING; none are created in this record.
