@@ -1,9 +1,9 @@
 # TRTT-BLUEPRINT-203-A2 — Requirement Change Control
 
 - **Node ID:** TRTT-BLUEPRINT-203-A2
-- **Parent:** [TRTT-BLUEPRINT-203-A](../SIRI-203-CHILD-A.md)
+- **Parent:** [TRTT-BLUEPRINT-203-A](../../siri-jaal/SIRI-203.md)
 - **Series:** SIRI-203
-- **Status:** Proposed in stacked child PR; dependent on parent PR #16.
+- **Status:** Proposed in child PR; parent SIRI-203 record is present on main.
 - **Scope:** Documentation process contract only.
 
 ## Change record
@@ -28,4 +28,4 @@ Every material requirement change should record:
 
 A future implementation may validate revision links and required decision fields. This file does not create an approval service, workflow, or automated enforcement.
 
-**Grandchildren:** None created here. Next expansion remains PENDING.
+**Next-generation expansion:** Future descendants remain PENDING; none are created in this record.
