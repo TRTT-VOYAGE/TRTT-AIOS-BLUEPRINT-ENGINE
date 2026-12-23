@@ -1,0 +1,35 @@
+name: Spider Web Node Contract Validation
+
+on:
+  pull_request:
+    paths:
+      - "governance/siri-jaal/**"
+      - "governance/spider-web/nodes/**"
+      - "scripts/validate_spider_nodes.py"
+      - "tests/test_spider_node_validator.py"
+      - ".github/workflows/spider-node-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run validator unit tests
+        run: python -m unittest discover -s tests -p "test_spider_node_validator.py" -v
+      - name: Validate changed node records
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          mapfile -t changed_files < <(git diff --name-only "origin/$BASE_REF...HEAD")
+          python scripts/validate_spider_nodes.py "${changed_files[@]}"
