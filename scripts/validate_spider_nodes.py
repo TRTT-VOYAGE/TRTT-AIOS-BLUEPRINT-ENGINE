@@ -49,14 +49,25 @@ def validate_child_text(text: str) -> list[str]:
     return errors
 
 
+def validate_link_targets(source: Path, text: str) -> list[str]:
+    errors: list[str] = []
+    for target in MARKDOWN_LINK.findall(text):
+        resolved = (source.parent / target.split("#", 1)[0]).resolve()
+        if not resolved.is_file():
+            errors.append(f"Markdown link target does not exist: {target}")
+    return errors
+
+
 def validate_path(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     normalized = path.as_posix()
     if normalized.startswith("governance/siri-jaal/SIRI-"):
-        return validate_parent_text(text)
-    if normalized.startswith("governance/spider-web/nodes/"):
-        return validate_child_text(text)
-    return []
+        errors = validate_parent_text(text)
+    elif normalized.startswith("governance/spider-web/nodes/"):
+        errors = validate_child_text(text)
+    else:
+        return []
+    return errors + validate_link_targets(path, text)
 
 
 def main(argv: list[str]) -> int:
@@ -76,7 +87,7 @@ def main(argv: list[str]) -> int:
     if errors:
         print("\n".join(f"FAIL: {error}" for error in errors))
         return 1
-    print("PASS: changed Siri-Jaal / Spider Web node contracts are structurally valid.")
+    print("PASS: changed Siri-Jaal / Spider Web node contracts and local links are valid.")
     return 0
 
 

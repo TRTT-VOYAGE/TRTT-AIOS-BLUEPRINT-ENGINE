@@ -1,6 +1,12 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from scripts.validate_spider_nodes import validate_child_text, validate_parent_text
+from scripts.validate_spider_nodes import (
+    validate_child_text,
+    validate_link_targets,
+    validate_parent_text,
+)
 
 
 class SpiderNodeValidatorTests(unittest.TestCase):
@@ -37,6 +43,21 @@ Future descendants remain PENDING.
 Future descendants remain PENDING.
 """
         self.assertTrue(any("backlink" in error for error in validate_child_text(text)))
+
+    def test_link_validator_rejects_missing_target(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source = Path(temp_dir) / "parent.md"
+            errors = validate_link_targets(source, "[Child](missing-child.md)")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("does not exist", errors[0])
+
+    def test_link_validator_accepts_existing_target(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "parent.md"
+            (root / "child.md").write_text("# Child", encoding="utf-8")
+            errors = validate_link_targets(source, "[Child](child.md)")
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":
