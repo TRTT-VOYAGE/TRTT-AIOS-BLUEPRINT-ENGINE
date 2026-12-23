@@ -60,5 +60,17 @@ Future descendants remain PENDING.
         self.assertEqual(errors, [])
 
 
+    def test_link_validator_accepts_nested_relative_target_with_anchor(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "governance" / "siri-jaal" / "parent.md"
+            target = root / "governance" / "spider-web" / "nodes" / "child.md"
+            source.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True)
+            target.write_text("# Child", encoding="utf-8")
+            errors = validate_link_targets(source, "../../spider-web/nodes/child.md#node-id")
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()
