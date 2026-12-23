@@ -1,9 +1,9 @@
 # TRTT-BLUEPRINT-203-B2 — Acceptance Gate Checklist
 
 - **Node ID:** TRTT-BLUEPRINT-203-B2
-- **Parent:** [TRTT-BLUEPRINT-203-B](../SIRI-203-CHILD-B.md)
+- **Parent:** [TRTT-BLUEPRINT-203-B](../../siri-jaal/SIRI-203.md)
 - **Series:** SIRI-203
-- **Status:** Proposed in stacked child PR; dependent on parent PR #16.
+- **Status:** Proposed in child PR; parent SIRI-203 record is present on main.
 - **Scope:** Review checklist only.
 
 ## Gate checklist
@@ -30,4 +30,4 @@
 
 A future workflow may enforce this checklist. This record itself is not an executable quality gate and does not imply CI or runtime validation.
 
-**Grandchildren:** None created here. Next expansion remains PENDING.
+**Next-generation expansion:** Future descendants remain PENDING; none are created in this record.
