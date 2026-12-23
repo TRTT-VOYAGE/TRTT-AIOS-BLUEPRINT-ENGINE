@@ -52,6 +52,8 @@ def validate_child_text(text: str) -> list[str]:
 def validate_link_targets(source: Path, text: str) -> list[str]:
     errors: list[str] = []
     for target in MARKDOWN_LINK.findall(text):
+        if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target) or target.startswith("/"):
+            continue
         resolved = (source.parent / target.split("#", 1)[0]).resolve()
         if not resolved.is_file():
             errors.append(f"Markdown link target does not exist: {target}")
