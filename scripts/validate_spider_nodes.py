@@ -49,12 +49,19 @@ def validate_child_text(text: str) -> list[str]:
     return errors
 
 
-def validate_link_targets(source: Path, text: str) -> list[str]:
+def validate_link_targets(
+    source: Path, text: str, repo_root: Path | None = None
+) -> list[str]:
+    """Check relative Markdown targets and, when supplied, keep them in the repo."""
     errors: list[str] = []
+    root = repo_root.resolve() if repo_root is not None else None
     for target in MARKDOWN_LINK.findall(text):
         if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target) or target.startswith("/"):
             continue
         resolved = (source.parent / target.split("#", 1)[0]).resolve()
+        if root is not None and not resolved.is_relative_to(root):
+            errors.append(f"Markdown link target escapes repository root: {target}")
+            continue
         if not resolved.is_file():
             errors.append(f"Markdown link target does not exist: {target}")
     return errors
@@ -69,7 +76,7 @@ def validate_path(path: Path) -> list[str]:
         errors = validate_child_text(text)
     else:
         return []
-    return errors + validate_link_targets(path, text)
+    return errors + validate_link_targets(path, text, Path.cwd())
 
 
 def main(argv: list[str]) -> int:
