@@ -46,8 +46,11 @@ Future descendants remain PENDING.
 
     def test_link_validator_rejects_missing_target(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            source = Path(temp_dir) / "parent.md"
-            errors = validate_link_targets(source, "[Child](missing-child.md)")
+            temp = Path(temp_dir)
+            repo = temp / "repo"
+            repo.mkdir()
+            source = repo / "parent.md"
+            errors = validate_link_targets(source, " [Child](missing-child.md)", repo)
         self.assertEqual(len(errors), 1)
         self.assertIn("does not exist", errors[0])
 
@@ -56,9 +59,21 @@ Future descendants remain PENDING.
             root = Path(temp_dir)
             source = root / "parent.md"
             (root / "child.md").write_text("# Child", encoding="utf-8")
-            errors = validate_link_targets(source, "[Child](child.md)")
+            errors = validate_link_targets(source, "[Child](child.md)", root)
         self.assertEqual(errors, [])
 
+    def test_link_validator_rejects_target_outside_repository(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp = Path(temp_dir)
+            repo = temp / "repo"
+            docs = repo / "governance" / "spider-web"
+            docs.mkdir(parents=True)
+            source = docs / "child.md"
+            outside = temp / "outside.md"
+            outside.write_text("# Outside", encoding="utf-8")
+            errors = validate_link_targets(source, "[Outside](../../../outside.md)", repo)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("escapes repository root", errors[0])
 
     def test_link_validator_accepts_nested_relative_target_with_anchor(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -68,14 +83,14 @@ Future descendants remain PENDING.
             source.parent.mkdir(parents=True)
             target.parent.mkdir(parents=True)
             target.write_text("# Child", encoding="utf-8")
-            errors = validate_link_targets(source, "../../spider-web/nodes/child.md#node-id")
+            errors = validate_link_targets(source, "../../spider-web/nodes/child.md#node-id", root)
         self.assertEqual(errors, [])
-
 
     def test_link_validator_ignores_external_markdown_url(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            source = Path(temp_dir) / "parent.md"
-            errors = validate_link_targets(source, "[Guide](https://docs.example.org/guide.md)")
+            root = Path(temp_dir)
+            source = root / "parent.md"
+            errors = validate_link_targets(source, "[Guide](https://docs.example.org/guide.md)", root)
         self.assertEqual(errors, [])
 
 
