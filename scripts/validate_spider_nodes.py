@@ -40,8 +40,11 @@ def validate_child_text(text: str) -> list[str]:
     errors: list[str] = []
     if not re.search(r"^\s*-?\s*\*\*Node ID:\*\*\s*\S+", text, re.MULTILINE):
         errors.append("missing non-empty Node ID field")
-    if not re.search(r"^\s*-?\s*\*\*Parent:\*\*\s*\[[^]]+\]\([^)]+\.md\)", text, re.MULTILINE):
+    parent_match = re.search(r"^\s*-?\s*\*\*Parent:\*\*\s*\[[^]]+\]\(([^)]+\.md)(?:#[^)]+)?\)", text, re.MULTILINE)
+    if not parent_match:
         errors.append("missing Markdown parent backlink")
+    elif re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", parent_match.group(1)) or parent_match.group(1).startswith("/") :
+        errors.append("parent backlink must use a repository-relative Markdown path")
     if not re.search(r"next[- ]generation", text, re.IGNORECASE):
         errors.append("missing next-generation expansion rule")
     if "PENDING" not in text:
