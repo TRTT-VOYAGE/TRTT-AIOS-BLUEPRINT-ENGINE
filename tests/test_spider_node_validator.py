@@ -36,6 +36,10 @@ Future descendants remain PENDING.
 """
         self.assertEqual(validate_child_text(text), [])
 
+    def test_child_rejects_external_parent_backlink(self):
+        text = """# Child\n- **Node ID:** NODE-A\n- **Parent:** [Parent](https://example.org/parent.md)\n## Next-generation rule\nFuture descendants remain PENDING.\n"""
+        self.assertTrue(any("repository-relative" in error for error in validate_child_text(text)))
+
     def test_child_rejects_missing_parent_backlink(self):
         text = """# Child
 - **Node ID:** NODE-A
